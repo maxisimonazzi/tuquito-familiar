@@ -66,6 +66,25 @@ test('Los cuatro recorridos abren la salida y guardan únicamente al cruzarla', 
   assert.equal(reopened.evaluate('rankTotal()'), 10500)
 })
 
+test('En I y III se puede elegir cualquier salida sin chocar en el primer segundo y medio', () => {
+  const { ctx, evaluate } = gameContext()
+  for (const [chapter, speed] of [[0, 7.4], [2, 7.52]]) {
+    evaluate('index=' + chapter)
+    ctx.configure()
+    assert.equal(evaluate('world.speed'), speed)
+    assert.equal(evaluate('world.mind'), chapter)
+    for (let d = 0; d < 4; d++) {
+      ctx.reset()
+      ctx.requestDir(d)
+      for (let i = 0; i < 60; i++) ctx.tick()
+      assert(evaluate('dog.walk > 0'))
+      const ticks = evaluate('Math.ceil(1.5 * clockRate)')
+      for (let i = 60; i < ticks; i++) ctx.tick()
+      assert.equal(evaluate('lives'), 3, 'Capítulo ' + (chapter + 1) + ', dirección ' + d)
+    }
+  }
+})
+
 test('Tras una captura se espera otra dirección sin perder puntos ni más vidas', () => {
   const { ctx, evaluate } = gameContext()
   ctx.configure()
