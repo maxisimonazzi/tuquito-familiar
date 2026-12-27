@@ -1,0 +1,142 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { createContext, runInContext } from 'node:vm'
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8')
+const runs = JSON.parse(read('./recorridos.json'))
+
+function gameContext(saved = new Map()) {
+  const noop = () => {}
+  const element = { children: [], setAttribute: noop, addEventListener: noop, getContext: () => ({}) }
+  const ctx = createContext({
+    document: { getElementById: () => element, addEventListener: noop },
+    matchMedia: () => ({ matches: false }),
+    localStorage: { getItem: (key) => saved.get(key) ?? null, setItem: (key, v) => saved.set(key, v) },
+    performance,
+    updatePreview: noop,
+    removeSugar: noop,
+    fillSugar: noop,
+    closePanel: noop,
+    held: new Set(),
+    sound: noop,
+    mute: noop,
+    toggleMusic: noop,
+    soundOn: true,
+  })
+  for (const part of ['base', 'niveles', 'generador', 'juego', 'interfaz', 'historia']) {
+    const file = '../src/' + part + '.js'
+    runInContext(read(file), ctx, { filename: file })
+  }
+  const evaluate = (expression) => runInContext(expression, ctx)
+  evaluate("ready=true;screenId='game'")
+  return { ctx, evaluate }
+}
+
+test('Los cuatro recorridos abren la salida y guardan únicamente al cruzarla', () => {
+  const saved = new Map()
+  const { ctx, evaluate } = gameContext(saved)
+  assert.equal(evaluate('finished()'), false)
+  for (const [chapter, route] of runs.entries()) {
+    evaluate('index=' + chapter)
+    ctx.configure()
+    ctx.reset()
+    assert.equal(evaluate('count'), route.sugar)
+    assert.equal(evaluate('ways[mill][3]'), -1)
+    let next = 0
+    for (let i = 0; i < route.ticks; i++) {
+      while (route.inputs[next]?.[0] === i) {
+        const action = route.inputs[next++][1]
+        if (action === 4) ctx.blackout()
+        else ctx.requestDir(action)
+      }
+      ctx.tick()
+      if (i < route.ticks - 1 && i % 100 === 0) assert.equal(evaluate('completed()'), chapter)
+    }
+    assert.equal(next, route.inputs.length)
+    assert.equal(evaluate("game==='win' && hero.n===gate && gateOpen()"), true)
+    assert.equal(evaluate('lives'), 3)
+    assert.equal(evaluate('scares'), 3)
+    assert.equal(evaluate('points'), route.points)
+    assert.equal(evaluate('completed()'), chapter + 1)
+    assert.equal(evaluate('finished()'), chapter === 3)
+  }
+  const reopened = gameContext(saved)
+  assert.equal(reopened.evaluate('finished() && memory.epilogue'), true)
+  assert.equal(reopened.evaluate('rankTotal()'), 10500)
+})
+
+test('Las tres cruces duran cuatro segundos y solo seis terrones recargan el apagón', () => {
+  const { ctx, evaluate } = gameContext()
+  ctx.configure()
+  ctx.reset()
+  ctx.requestDir(0)
+  const food = evaluate('layout.filter(n=>food[n]===1)')
+  for (const n of food.slice(0, 5)) ctx.collect(n)
+  ctx.blackout()
+  assert.equal(evaluate('hiddenTicks'), 0)
+  ctx.collect(food[5])
+  ctx.blackout()
+  assert.equal(evaluate('charge'), 0)
+  assert.equal(evaluate('hiddenTicks'), Math.round(1.5 * evaluate('clockRate')))
+  ctx.collect(food[6])
+  assert.equal(evaluate('charge'), 0)
+  const blades = evaluate('layout.filter(n=>food[n]===2)')
+  assert.equal(blades.length, 3)
+  for (const n of blades) {
+    ctx.collect(n)
+    assert.equal(evaluate('hiddenTicks'), 0)
+    assert.equal(evaluate('hunt'), Math.round(4 * evaluate('clockRate')))
+  }
+})
+
+test('La noche eterna conserva la semilla y los recorridos transitables en los cuatro escenarios', () => {
+  const { ctx, evaluate } = gameContext()
+  for (const seed of [0, 1, 3456, 40966, 0xffffffff]) {
+    for (let r = 1; r <= 16; r++) {
+      const level = ctx.sow(seed, r)
+      const cells = new Set(level.tiles)
+      const items = [level.start, level.lair, level.exit + 4 * evaluate('cols'), ...level.shrines]
+      assert.equal(level.zone, (r - 1) % 4)
+      assert.equal(level.art, evaluate('levels[' + level.zone + '].art'))
+      assert.equal(cells.size, level.tiles.length)
+      assert.deepEqual(ctx.sow(seed, r), level)
+      assert.equal(level.shrines.length, 3)
+      assert.equal(new Set(items).size, items.length)
+      assert(items.every((n) => cells.has(n)))
+      const distances = ctx.routes(cells, level.start)
+      assert(level.tiles.every((n) => distances[n] >= 0))
+      assert(level.speed <= 7.71)
+    }
+  }
+})
+
+test('El último terrón abre el portón y el juego espera a que el jugador salga', () => {
+  const { ctx, evaluate } = gameContext()
+  ctx.configure()
+  ctx.reset()
+  ctx.requestDir(0)
+  for (const n of evaluate('layout.filter(n=>food[n]===1)')) ctx.collect(n)
+  assert.equal(evaluate('gateOpen()&&ways[mill][3]===lane'), true)
+  assert.equal(evaluate('game'), 'run')
+  assert.equal(evaluate('completed()'), 0)
+})
+
+test('Los recursos del relato existen y las señales tienen tiempos válidos', () => {
+  const { evaluate } = gameContext()
+  const assets = createContext({})
+  runInContext(read('../assets/juego/banco.js'), assets)
+  const { IMG, FRAMES, clips } = runInContext('({IMG,FRAMES,clips})', assets)
+  const groups = evaluate('segments')
+  assert.equal(groups.length, 8)
+  for (const [img, len, caption, cues, kind] of groups.flat()) {
+    assert(Object.hasOwn(FRAMES, img), img)
+    if (kind === 'signal') assert.equal(len, 0)
+    else assert(len > 0 && caption.length > 0)
+    for (const [t, name] of cues) {
+      assert(t >= 0 && t < len, name)
+      assert(Object.hasOwn(clips, name), name)
+    }
+  }
+  for (const stage of evaluate('levels')) assert(Object.hasOwn(IMG, stage.art))
+})
