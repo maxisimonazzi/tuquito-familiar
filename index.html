@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Tuquito y el Familiar</title>
+    <link rel="icon" href="assets/juego/interfaz/icono.svg" />
+    <link rel="stylesheet" href="src/estilos.css" />
+  </head>
+  <body>
+    <div id="loading">
+      <i></i><span>Tuquito y el Familiar</span><small>Encendiendo las primeras luces…</small>
+    </div>
+    <section id="stage" aria-labelledby="brand" hidden>
+      <canvas id="film" width="1672" height="941" aria-hidden="true"></canvas>
+      <div id="shade"></div>
+      <div class="system" id="switches">
+        <button
+          id="music"
+          title="Silenciar música (T)"
+          aria-label="Música"
+          aria-keyshortcuts="T"
+          aria-pressed="true"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8.5 17V6l12-3v11M8.5 10l12-3" />
+            <ellipse cx="5.5" cy="17.8" rx="3" ry="2.5" />
+            <ellipse cx="17.5" cy="14.8" rx="3" ry="2.5" />
+            <path class="strike" d="m3 3 18 18" />
+          </svg>
+        </button>
+        <button id="volume" aria-keyshortcuts="M" title="Sonido (M)" aria-label="Sonido">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14" />
+          </svg>
+        </button>
+        <button id="expand" title="Pantalla completa (F)" aria-label="Pantalla completa">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 10V4h6m4 0h6v6m0 4v6h-6M4 14v6h6" />
+          </svg>
+        </button>
+      </div>
+      <section id="front" hidden>
+        <div id="heroTitle">
+          <p class="eyebrow flour">Una leyenda tucumana</p>
+          <h1 id="brand">Tuquito<em>y el</em><span>Familiar</span></h1>
+          <div class="choices">
+            <button class="primary" id="campaign">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  stroke="none"
+                  d="M6.3 3.8q0-2 1.7-1l13 8.3q1.4 1.1 0 2L8 21.3q-1.7 1-1.7-1Z"
+                /></svg
+              ><span id="campaignName">Jugar historia</span>
+            </button>
+            <button class="secondary" id="infinite">
+              <span id="lock"
+                ><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="5" y="10" width="14" height="11" rx="2" />
+                  <path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3" /></svg
+              ></span>
+              La noche eterna
+            </button>
+          </div>
+          <div id="links">
+            <button class="flat" id="chapters">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 6Q6 3 2 5v14q4-2 10 1 6-3 10-1V5q-4-2-10 1v14" /></svg
+              >Capítulos</button
+            ><i></i
+            ><button class="flat" id="instructions">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M9 9a3 3 0 1 1 4 2.8q-1 .4-1 2.2m0 2.5v.15" /></svg
+              >Cómo jugar
+            </button>
+          </div>
+        </div>
+        <p id="progress"></p>
+      </section>
+      <section id="cine" hidden>
+        <div id="hudfilm">
+          <div>
+            <p id="shotTag"></p>
+            <h2 id="shotName"></h2>
+          </div>
+          <div class="system">
+            <button id="filmSound" title="Sonido (M)" aria-label="Sonido">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14" />
+              </svg>
+            </button>
+            <button id="freeze" title="Pausar escena (P)" aria-label="Pausar escena">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5v14M16 5v14" stroke-width="3.4" />
+              </svg>
+            </button>
+            <button class="flat" id="skip" aria-keyshortcuts="Escape" title="Saltar escena (Esc)">
+              Saltar
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 8 7-8 7zm13 0v14" /></svg>
+            </button>
+          </div>
+        </div>
+        <div id="safemark" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m4 13 5 5L20 6" stroke-width="2.7" /></svg
+          ><span>Capítulo guardado</span>
+        </div>
+        <div id="subtitles"><p id="words" aria-live="polite"></p></div>
+        <div id="shotTools">
+          <button class="flat" id="previous" title="Anterior (←)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l-6 6 6 6m-5-6h15" /></svg
+            >Anterior
+          </button>
+          <div id="reel"></div>
+          <button class="flat" id="forward" title="Avanzar (Espacio)">
+            <span id="continueLabel">Seguir</span
+            ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" /></svg>
+          </button>
+        </div>
+        <button
+          class="primary"
+          id="signal"
+          title="Hacer la seña (Espacio)"
+          aria-keyshortcuts="Space Enter"
+          hidden
+        >
+          <span class="dotslight"><i></i><i></i><i></i></span> Hacer la seña
+        </button>
+      </section>
+      <section id="finish" hidden>
+        <p class="eyebrow flour">Fin de la historia</p>
+        <h2>Al amanecer</h2>
+        <p id="finalscore"></p>
+        <div class="unlockbox">
+          <div class="unlocktitle">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 12C8 6 7.5 7 5.5 7a5 5 0 0 0 0 10C10 17 14 7 18.5 7a5 5 0 1 1 0 10C16.5 17 16 18 12 12Z"
+              />
+            </svg>
+            La noche eterna
+          </div>
+          <p>
+            Desbloqueaste el modo sin fin. Los cuatro escenarios cambian en cada vuelta. Tenés tres
+            vidas para toda la noche.
+          </p>
+          <button id="playAgain" class="primary">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="currentColor"
+                stroke="none"
+                d="M6.3 3.8q0-2 1.7-1l13 8.3q1.4 1.1 0 2L8 21.3q-1.7 1-1.7-1Z"
+              />
+            </svg>
+            Jugar sin fin
+          </button>
+        </div>
+        <button class="flat" id="mainMenu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l-6 6 6 6m-5-6h15" /></svg> Volver a
+          la portada
+        </button>
+      </section>
+      <section id="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="bookTitle">
+        <div id="book">
+          <div class="booktop">
+            <button class="flat" id="closeBook">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l-6 6 6 6m-5-6h15" /></svg>
+              Volver
+            </button>
+            <p class="eyebrow">Tuquito <i>y el</i> Familiar</p>
+          </div>
+          <h2 id="bookTitle"></h2>
+          <div id="bookBody"></div>
+        </div>
+      </section>
+    </section>
+    <aside id="toast" hidden role="status"></aside>
+    <main id="boardUI" hidden>
+      <header>
+        <div class="title">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path
+              d="M20 25Q4 27 4 16Q6 7 22 20M28 25Q44 27 44 16Q42 7 26 20M21 12Q15 0 10 7M27 12Q33 0 38 7"
+            />
+            <circle cx="24" cy="16" r="5" />
+            <ellipse cx="24" cy="29" rx="6" ry="10" />
+            <path d="M18 29Q24 31 30 29Q30 38 24 40Q18 38 18 29" fill="currentColor" />
+            <path d="M24 43v4M11 39l-4 4M37 39l4 4" />
+          </svg>
+          <div>
+            <h1 id="gameName">Tuquito <i>y el</i> Familiar</h1>
+            <p class="sub" id="place">Tuquito y el Familiar</p>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat" title="Juntá todos los terrones para abrir la salida">
+            <svg viewBox="0 0 32 32">
+              <path fill="#fffbee" d="M2 9 16 2l14 7-14 7z" />
+              <path fill="#e9c997" d="M2 9l14 7v15L2 24Z" />
+              <path fill="#bc9e76" d="M16 16 30 9v15l-14 7Z" />
+              <path stroke="white" d="m5 13 7 4M17 14l9-4" />
+            </svg>
+            <div class="count"><span id="got">0</span><span id="goal">/ 240</span></div>
+          </div>
+          <button id="off" title="Apagón (Espacio) · Recargalo con seis terrones">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.8 14.7A9.3 9.3 0 0 1 9.3 3.2a9.1 9.1 0 1 0 11.5 11.5Z" />
+              <path d="M16 2v6m-3-3h6m1 3v3m-1.5-1.5h3" /></svg
+            ><span class="stack"
+              ><span id="capacity">Apagón 0/6</span
+              ><span id="cells"><i></i><i></i><i></i><i></i><i></i><i></i></span
+            ></span>
+          </button>
+          <div class="stack score">
+            <div class="label">Puntos</div>
+            <strong id="points">000000</strong>
+          </div>
+          <div class="stack">
+            <div class="label">Vidas</div>
+            <div class="dots" id="lives"><span></span><span></span><span></span></div>
+          </div>
+        </div>
+        <div class="tools">
+          <button id="help" aria-label="Cómo jugar" title="Cómo jugar">?</button>
+          <button id="audio" title="Activar o silenciar sonido (M)" aria-label="Sonido">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 9h4l5-4v14l-5-4H3z" />
+              <path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14" />
+            </svg>
+          </button>
+          <button id="pause" title="Pausa (P)" aria-label="Pausa">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.4" /></svg>
+          </button>
+          <button id="wide" title="Pantalla completa (F)" aria-label="Pantalla completa">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 10V4h6m4 0h6v6m0 4v6h-6M4 14v6h6" />
+            </svg></button
+          ><button id="reset" aria-label="Reiniciar" title="Reiniciar (R)">
+            <svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7" /></svg>
+          </button>
+        </div>
+      </header>
+      <section id="journey" aria-label="Progreso">
+        <div id="phase">
+          <svg viewBox="0 0 38 22" class="loop" aria-hidden="true">
+            <path
+              d="M19 11C15 5 12 2.8 8.9 2.8a8.2 8.2 0 0 0 0 16.4C16.8 19.2 21 2.8 29 2.8a8.2 8.2 0 1 1 0 16.4C25.6 19.2 22.4 16 19 11Z"
+            /></svg
+          ><span id="roundNo">Ronda 01</span>
+        </div>
+        <div id="locale">El cañaveral</div>
+        <div id="storygoal"></div>
+        <div id="record">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M6.5 3h11v5c0 4-2 7-5.5 7S6.5 12 6.5 8zM6 5H2q0 7 6 7m10-7h4q0 7-6 7M12 15v4m-4 2h8m-6-2h4"
+            /></svg
+          >Récord <strong id="topscore">000000</strong>
+        </div>
+        <div id="pace" hidden></div>
+      </section>
+      <section id="play">
+        <canvas
+          width="1672"
+          height="941"
+          id="field"
+          aria-label="Laberinto de caña. Usá las flechas o WASD para correr y doblar. Espacio para apagar la luz. El facón espanta al Familiar. Juntá todos los terrones y entrá al ingenio."
+        ></canvas>
+        <div id="hint" aria-live="polite"></div>
+        <div id="veil" hidden>
+          <div id="panel" role="dialog" aria-modal="true" aria-labelledby="heading">
+            <img id="picture" alt="" hidden />
+            <p class="sub" id="overline"></p>
+            <h2 id="heading"></h2>
+            <div id="explain"></div>
+            <div id="mixPanel" role="group" aria-label="Volumen" hidden>
+              <div class="mixLine">
+                <label for="musicVolume"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M8.5 17V6l12-3v11M8.5 10l12-3" />
+                    <ellipse cx="5.5" cy="17.8" rx="3" ry="2.5" />
+                    <ellipse cx="17.5" cy="14.8" rx="3" ry="2.5" /></svg
+                  >Música</label
+                >
+                <input
+                  type="range"
+                  id="musicVolume"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="80"
+                  autocomplete="off"
+                />
+                <span id="musicPercent" aria-hidden="true">80 %</span>
+              </div>
+              <div class="mixLine">
+                <label for="effectsVolume"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 10v4m4.5-8v12M12 3v18m4.5-13v8m4.5-6v4" /></svg
+                  >Efectos</label
+                >
+                <input
+                  type="range"
+                  id="effectsVolume"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="80"
+                  autocomplete="off"
+                />
+                <span id="effectsPercent" aria-hidden="true">80 %</span>
+              </div>
+              <button type="button" id="mixUnmute" hidden>Activar sonido</button>
+              <p id="mixWarning" hidden>
+                El navegador solo permite guardar el volumen en esta pestaña.
+              </p>
+            </div>
+            <div id="endbuttons">
+              <button id="go">Continuar</button><button id="next" hidden>Siguiente nivel</button>
+            </div>
+            <div id="aux">
+              <button id="reWatch" class="flat">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 4v6h6M4 10a8 8 0 1 1 1 7" />
+                </svg>
+                Ver escena</button
+              ><button
+                id="score"
+                class="flat"
+                title="Silenciar música (T)"
+                aria-label="Música"
+                aria-keyshortcuts="T"
+                aria-pressed="true"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8.5 17V6l12-3v11M8.5 10l12-3" />
+                  <ellipse cx="5.5" cy="17.8" rx="3" ry="2.5" />
+                  <ellipse cx="17.5" cy="14.8" rx="3" ry="2.5" />
+                  <path class="strike" d="m3 3 18 18" /></svg
+                ><span>Música sí</span></button
+              ><button id="returnHome" class="flat">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 10l9-7 9 7M5 9v11h5v-6h4v6h5V9" />
+                </svg>
+                Portada
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="timer" hidden></div>
+      </section>
+      <footer>
+        <div id="lamp" class="lamp on" aria-live="off"></div>
+        <div class="ctrl">
+          <span class="key"><kbd>← ↑ ↓ →</kbd> o <kbd>WASD</kbd> Girar</span
+          ><span class="key"><kbd>Espacio</kbd> Apagón</span
+          ><span class="key"
+            ><svg viewBox="0 0 28 36" width="22" height="28">
+              <path d="M10 13v13l4 9 4-9V13" fill="#e4ffff" />
+              <path d="M14 13v21l4-9V13" fill="#8ba4af" />
+              <path
+                d="M14 2v11M4 12h20M9 5h10"
+                fill="none"
+                stroke="#ffc761"
+                stroke-width="3"
+                stroke-linecap="round"
+              />
+              <circle cx="14" cy="12" r="3" fill="#fff2b4" />
+            </svg>
+            Facón · 4 s de protección</span
+          ><span class="key"><kbd>P</kbd> Pausa</span>
+        </div>
+        <div id="small">
+          <button data-dir="2">←</button><button data-dir="3">↑</button><button data-dir="1">↓</button
+          ><button data-dir="0">→</button>
+        </div>
+      </footer>
+    </main>
+    <script src="assets/juego/banco.js"></script>
+    <script src="src/base.js"></script>
+    <script src="src/niveles.js"></script>
+    <script src="src/generador.js"></script>
+    <script src="src/terreno.js"></script>
+    <script src="src/juego.js"></script>
+    <script src="src/sonido.js"></script>
+    <script src="src/escenarios.js"></script>
+    <script src="src/iluminacion.js"></script>
+    <script src="src/personajes.js"></script>
+    <script src="src/interfaz.js"></script>
+    <script src="src/cinematicas.js"></script>
+    <script src="src/historia.js"></script>
+    <script src="src/partida.js"></script>
+    <script src="src/controles.js"></script>
+    <script src="src/principal.js"></script>
+  </body>
+</html>
