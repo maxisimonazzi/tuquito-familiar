@@ -134,7 +134,6 @@ function clearChapter() {
 function showScreen(id) {
   screenId = id
   unpad()
-  held.clear()
   atPointer = null
   drag = null
   lag = 0

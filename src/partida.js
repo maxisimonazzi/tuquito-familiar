@@ -71,7 +71,6 @@ function updatePreview() {
   ][world.mind]
 }
 function prepareBoard() {
-  held.clear()
   elapsed = 0
   configure()
   prepare()
@@ -132,7 +131,6 @@ function panel(next) {
   syncAudio()
   atPointer = null
   drag = null
-  held.clear()
   $('veil').hidden = false
   const pic = next === 'help' || next === 'lost' || next === 'won'
   $('picture').hidden = !pic

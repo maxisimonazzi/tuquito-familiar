@@ -1,6 +1,5 @@
 'use strict'
 
-const held = new Set()
 const keymap = {
   ArrowLeft: 2,
   ArrowRight: 0,
@@ -93,10 +92,7 @@ window.addEventListener('keydown', (e) => {
     return
   }
   if (d !== undefined) {
-    if (!mode) {
-      held.add(e.code)
-      requestDir(d)
-    }
+    if (!mode) requestDir(d)
   } else if (code === 'KeyR') restart()
   else if (code === 'KeyH') help()
   else if (action && mode) proceed()
@@ -137,19 +133,16 @@ canvas.onpointerdown = (e) => {
   if (!ready || mode || e.button !== 0) return
   enableSound()
   canvas.setPointerCapture(e.pointerId)
-  if (e.pointerType === 'mouse') {
-    pointMove(e)
-    return
-  }
-  drag = { x: e.clientX, y: e.clientY, id: e.pointerId, used: false }
+  const mouse = e.pointerType === 'mouse'
+  drag = { x: e.clientX, y: e.clientY, id: e.pointerId, used: mouse }
+  if (mouse) pointMove(e)
 }
 canvas.onpointermove = (e) => {
-  if (!ready || mode) return
+  if (!ready || mode || !drag || drag.id !== e.pointerId) return
   if (e.pointerType === 'mouse') {
     if (e.buttons === 1) pointMove(e)
     return
   }
-  if (!drag || drag.id !== e.pointerId) return
   const dx = e.clientX - drag.x,
     dy = e.clientY - drag.y
   if (Math.max(Math.abs(dx), Math.abs(dy)) < 16) return
@@ -215,11 +208,8 @@ for (const b of pad.children) {
     }
   }
 }
-window.addEventListener('keyup', (e) => held.delete(e.code))
-
 function blurGame() {
   unpad()
-  held.clear()
   if (!ready) return
   if (screenId === 'game' && !mode && game === 'run') panel('pause')
   if (screenId === 'cine' && !filmPause) toggleFilm()

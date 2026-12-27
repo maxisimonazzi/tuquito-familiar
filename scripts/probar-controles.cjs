@@ -46,6 +46,17 @@ async function verify() {
       await page.keyboard.press('h')
       console.log(width + '×' + height, 'apagón, dos dedos y ayuda correctos')
     }
+    for (const code of ['ArrowRight', 'KeyD']) {
+      await page.evaluate('reset()')
+      await page.keyboard.down(code)
+      await page.evaluate('for (let i = 0; i < 1100; i++) tick()')
+      await page.keyboard.down(code)
+      assert(await page.evaluate('game === "start" && lives === 2 && lifeTicks === 0'), code)
+      await page.keyboard.up(code)
+      await page.keyboard.press('ArrowLeft')
+      assert(await page.evaluate('game === "run" && lives === 2 && desired === 2'))
+    }
+    console.log('La nueva vida espera una pulsación nueva')
   } finally {
     await browser.close()
   }

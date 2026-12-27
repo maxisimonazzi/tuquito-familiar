@@ -155,6 +155,7 @@ let chewDebt = 0,
 const cellAt = (p) => cell(Math.floor((p.x + 3) / 8), Math.floor((p.y + 4) / 8))
 const triggerNear = () => dist(hero, dog) < 8 * 4.2
 function resetLife() {
+  unpad()
   hero = make(start, 0)
   dog = make(lair, X(lair) > X(start) ? 2 : 0)
   chewDebt = 0.5
@@ -542,10 +543,7 @@ function tick() {
       if (lives === 0) {
         game = 'lost'
         panel('lost')
-      } else {
-        resetLife()
-        if (held.size) requestDir(keymap[Array.from(held).at(-1)])
-      }
+      } else resetLife()
     }
     return
   }

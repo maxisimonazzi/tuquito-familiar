@@ -18,7 +18,7 @@ function gameContext(saved = new Map()) {
     removeSugar: noop,
     fillSugar: noop,
     closePanel: noop,
-    held: new Set(),
+    unpad: noop,
     sound: noop,
     mute: noop,
     toggleMusic: noop,
@@ -64,6 +64,22 @@ test('Los cuatro recorridos abren la salida y guardan únicamente al cruzarla', 
   const reopened = gameContext(saved)
   assert.equal(reopened.evaluate('finished() && memory.epilogue'), true)
   assert.equal(reopened.evaluate('rankTotal()'), 10500)
+})
+
+test('Tras una captura se espera otra dirección sin perder puntos ni más vidas', () => {
+  const { ctx, evaluate } = gameContext()
+  ctx.configure()
+  ctx.reset()
+  ctx.requestDir(0)
+  for (let i = 0; i < 900 && evaluate('game === "run"'); i++) ctx.tick()
+  assert.equal(evaluate('game'), 'caught')
+  const before = evaluate('[points, eaten, runTicks, charge]')
+  for (let i = 0; i < 900; i++) ctx.tick()
+  assert.equal(evaluate('game === "start" && lives === 2 && lifeTicks === 0'), true)
+  assert.deepEqual(evaluate('[points, eaten, runTicks, charge]'), before)
+  ctx.requestDir(2)
+  ctx.tick()
+  assert.equal(evaluate('game === "run" && lifeTicks === 1 && desired === 2'), true)
 })
 
 test('Las tres cruces duran cuatro segundos y solo seis terrones recargan el apagón', () => {

@@ -9,7 +9,7 @@ La historia y las mecánicas comparten una idea. La luz permite encontrar a Luz 
 - Cada terrón vale 10 puntos. Con la luz encendida también suma una carga, hasta seis. La luz se amplía con la carga. Afuera del halo queda suficiente detalle para orientarse. Al quedar doce terrones o menos, brillan para facilitar la búsqueda.
 - **Apagón.** Con seis cargas, Espacio apaga a Tuquito durante 1,5 segundos. El Familiar sigue la trayectoria que esperaba en el momento del apagón. Conviene doblar después de apagar la luz. El contacto sigue costando una vida y el azúcar que comés a oscuras suma puntos sin recargar.
 - **Facón con cruz.** Hay tres por mapa. Cada uno suma 50 puntos, termina el apagón, espanta al Familiar y da cuatro segundos de protección. Si lo tocás durante ese tiempo, seguís de largo sin ganar puntos. Los facones son opcionales para abrir la salida.
-- **Salida.** El último terrón habilita el camino hacia la puerta. La persecución sigue hasta que Tuquito cruza. Cada capítulo arranca con tres vidas. Tras un choque se vuelven a ubicar los personajes y se conservan los puntos y los terrones ya recogidos.
+- **Salida.** El último terrón habilita el camino hacia la puerta. La persecución sigue hasta que Tuquito cruza. Cada capítulo arranca con tres vidas. Tras un choque se conservan los puntos, los terrones recogidos y la carga del apagón. Los personajes vuelven a sus posiciones y esperan una nueva pulsación o un nuevo gesto para arrancar.
 
 ## Campaña
 
