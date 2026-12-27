@@ -335,7 +335,8 @@ const creditRoll = [
     'release',
     5.2,
     '<em>Una historia inspirada en las leyendas del norte argentino.</em>' +
-      '<span class="craft">Ilustraciones, música, sonido y programación<br>con asistencia de IA.</span>',
+      '<span class="craft">Ilustraciones, música y sonido desarrollados íntegramente con IA.<br>' +
+      'Programación realizada con asistencia de IA.</span>',
     [],
     'inspiration',
   ],
