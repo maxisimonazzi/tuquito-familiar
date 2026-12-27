@@ -127,6 +127,7 @@ const movements = {
   call: [0, 22.18, false],
   chase: [22.28, 53.2, true],
   home: [53.72, 80.2, false],
+  credits: [67, 80.2, false],
 }
 function unpack(data) {
   const s = atob(data),
@@ -236,6 +237,7 @@ function scoreCue() {
       const [from, to] = movements[key]
       return [key, vol, Math.min(to, from + elapsed)]
     }
+    if (s.id === 'credits') return cue('credits', 0.68, (b) => b.id === 'credits')
     if (s.id === 0 && s.position < 4)
       return cue('brothers', s.position < 2 ? 1.19 : 0.91, (b) => b.id === 0)
     if (s.id === 2) return cue('mill', 0.48, (b) => b.id === 2)
@@ -440,6 +442,7 @@ function sound(id, linkGain, pan) {
   let name = id,
     strength = 1
   if (screenId === 'cine') {
+    if (currentShot()?.kind === 'farewell') strength = shotTime >= creditReply ? 0.48 : 0.85
     if (id === 'growl') name = currentShot()?.image === 'yungas' ? 'wild' : 'hound'
     if (id === 'chain') name = 'links'
   } else {

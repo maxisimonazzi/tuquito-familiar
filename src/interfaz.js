@@ -148,6 +148,7 @@ function showScreen(id) {
   $('boardUI').hidden = id !== 'game'
   $('switches').hidden = id === 'cine'
   $('stage').dataset.scene = id
+  delete $('stage').dataset.credit
   document.body.classList.toggle('playing', id === 'game')
   for (const name of ['front', 'cine', 'finish']) $(name).hidden = id !== name
   if (id !== 'cine') shotTime = 0
@@ -347,6 +348,7 @@ for (const [id, f] of Object.entries({
   infinite: tryEndless,
   chapters: () => openBook('chapters'),
   instructions: () => openBook('help'),
+  credits: () => showCredits(),
   music: toggleMusic,
   score: toggleMusic,
   volume: mute,

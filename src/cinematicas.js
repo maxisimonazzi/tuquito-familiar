@@ -34,6 +34,8 @@ const cameraMoves = {
   hug: [1, 1.142, 0.5, 0.35],
   dawn: [1.17, 1, 0.73, 0.46],
   home: [1, 1, 0.71, 0.5],
+  author: [1, 1.068, 0.43, 0.42],
+  inspiration: [1.065, 1, 0.48, 0.35],
 }
 const unit = (x) => clamp(x, 0, 1)
 const littleLights = (() => {
@@ -328,6 +330,44 @@ function ambienceArt(image, kind, clock, t) {
   }
   c.restore()
 }
+function signalLight(x, y, size, pulse, opacity) {
+  const c = camera
+  const glow = simpleMotion.matches ? pulse * 0.45 : pulse
+  c.save()
+  c.globalCompositeOperation = 'lighter'
+  c.globalAlpha = opacity
+  halo(c, x, y, size * (7 + 6 * glow), '#ffc35070', '#ff992713')
+  halo(c, x, y, size * (2.4 + 2 * glow), '#fff5ad', '#ffb52b70')
+  put(c, x, y, size * (0.5 + 0.45 * glow), '#fff9cc')
+  if (glow) {
+    c.globalAlpha = opacity * glow
+    jewel(c, x, y, size * 2.8, '#ffe697')
+  }
+  c.restore()
+}
+function paintCredits(shot) {
+  const c = camera,
+    last = shot.kind === 'farewell',
+    t = filmPause && (!last || shotTime < 3) ? shot.len / 4 : shotTime
+  const dim = last ? unit((t - 3) / 1.35) : unit((t - shot.len + 0.5) / 0.5)
+  const shade = Math.max(dim, unit(1 - t / 0.55))
+  c.save()
+  c.globalAlpha = shade
+  c.fillStyle = '#030a11'
+  c.fillRect(0, 0, W, H)
+  c.restore()
+  const textEnd = last ? 3.6 : shot.len
+  $('words').style.opacity = Math.min(unit((t - 0.14) / 0.5), unit((textEnd - t) / 0.52))
+  if (!last) return
+  $('stage').style.setProperty('--credit-ui', filmPause ? 1 : 1 - dim)
+  if (!dim) return
+  const pair = flashes(t - creditCall),
+    answer = flashes(t - creditReply),
+    fade = unit((shot.len - t) / 0.68)
+  signalLight(1093, 587, 12, pair, dim * fade)
+  signalLight(1374, 573, 12, pair, dim * fade)
+  if (answer) signalLight(678, 498, 8, answer, answer * fade)
+}
 function paintMovie() {
   const c = camera,
     cut = screenId === 'cine',
@@ -346,6 +386,10 @@ function paintMovie() {
   c.drawImage(posters[image], 0, 0, W, H)
   ambienceArt(image, kind, shotTime, t)
   c.restore()
+  if (shot?.id === 'credits') {
+    paintCredits(shot)
+    return
+  }
   if (cut) {
     const start = selected === 0 || filmList[selected - 1].image !== image
     const end = selected === filmList.length - 1 || filmList[selected + 1].image !== image

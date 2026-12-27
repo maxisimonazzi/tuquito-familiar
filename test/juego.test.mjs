@@ -122,14 +122,14 @@ test('El último terrón abre el portón y el juego espera a que el jugador salg
   assert.equal(evaluate('completed()'), 0)
 })
 
-test('Los recursos del relato existen y las señales tienen tiempos válidos', () => {
+test('El relato y los créditos tienen imágenes, sonidos y tiempos válidos', () => {
   const { evaluate } = gameContext()
   const assets = createContext({})
   runInContext(read('../assets/juego/banco.js'), assets)
   const { IMG, FRAMES, clips } = runInContext('({IMG,FRAMES,clips})', assets)
   const groups = evaluate('segments')
   assert.equal(groups.length, 8)
-  for (const [img, len, caption, cues, kind] of groups.flat()) {
+  for (const [img, len, caption, cues, kind] of [...groups, evaluate('creditRoll')].flat()) {
     assert(Object.hasOwn(FRAMES, img), img)
     if (kind === 'signal') assert.equal(len, 0)
     else assert(len > 0 && caption.length > 0)
@@ -139,4 +139,42 @@ test('Los recursos del relato existen y las señales tienen tiempos válidos', (
     }
   }
   for (const stage of evaluate('levels')) assert(Object.hasOwn(IMG, stage.art))
+})
+
+test('La luz lejana responde a los dos destellos cortos y uno largo de los hermanos', () => {
+  const { evaluate } = gameContext()
+  const [, duration, , cues, kind] = evaluate('creditRoll.at(-1)')
+  assert.equal(kind, 'farewell')
+  assert.deepEqual(Array.from(cues, ([, clip]) => clip), [
+    'spark', 'spark', 'long', 'spark', 'spark', 'long',
+  ])
+  const times = Array.from(cues, ([t]) => Math.round(t * 1000))
+  for (const i of [0, 3]) {
+    assert.equal(times[i + 1] - times[i], 540)
+    assert.equal(times[i + 2] - times[i], 1100)
+  }
+  assert(times[3] > times[2] + 790)
+  assert(duration * 1000 > times[5] + 790)
+})
+
+test('Los créditos vuelven a la portada sin tocar el avance o al resultado tras el epílogo', () => {
+  const saved = new Map()
+  const { ctx, evaluate } = gameContext(saved)
+  const before = evaluate('JSON.stringify(memory)')
+  const films = []
+  ctx.screenFilm = (parts, done) => films.push({ parts: Array.from(parts), done })
+  ctx.showCredits()
+  assert.deepEqual(films.shift(), { parts: ['credits'], done: ctx.showTitle })
+  assert.equal(evaluate('JSON.stringify(memory)'), before)
+  assert.equal(evaluate('finished()'), false)
+  assert.equal(saved.size, 0)
+
+  evaluate('memory.wins = [2550, 2630, 2590, 2730]; memory.epilogue = true')
+  ctx.showEnding()
+  const ending = films.shift()
+  assert.deepEqual(ending.parts, [7])
+  ending.done()
+  assert.deepEqual(films.shift(), { parts: ['credits'], done: ctx.showFinish })
+  assert.equal(evaluate('finished() && !memory.epilogue'), true)
+  assert.equal(evaluate('rankTotal()'), 10500)
 })

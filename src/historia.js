@@ -315,6 +315,40 @@ const slips = [
   '9 de julio',
   'Final de la historia',
 ]
+const creditCall = 4.45,
+  creditReply = 7.05
+const signalCues = (start) => [
+  [start, 'spark'],
+  [start + 0.54, 'spark'],
+  [start + 1.1, 'long'],
+]
+const creditRoll = [
+  [
+    'bridge',
+    4,
+    '<span class="eyebrow flour">Idea original, diseño y desarrollo</span>' +
+      '<strong>Maximiliano Simonazzi</strong>',
+    [],
+    'author',
+  ],
+  [
+    'release',
+    5.2,
+    '<em>Una historia inspirada en las leyendas del norte argentino.</em>' +
+      '<span class="craft">Ilustraciones, música, sonido y programación<br>con asistencia de IA.</span>',
+    [],
+    'inspiration',
+  ],
+  [
+    'dawn',
+    9.8,
+    '<strong>Gracias por jugar.</strong><em>Con cariño, desde Tucumán.</em>' +
+      '<span class="eyebrow flour">Argentina · 2026</span>',
+    [...signalCues(creditCall), ...signalCues(creditReply)],
+    'farewell',
+  ],
+]
+const filmGroups = { ...segments, credits: creditRoll }
 let filmList = [],
   selected = 0,
   filmPause = false,
@@ -326,7 +360,7 @@ let filmList = [],
 const currentShot = () => filmList[selected]
 function screenFilm(parts, finishedFn, auto = false) {
   filmList = parts.flatMap((id) =>
-    segments[id].map(([image, len, caption, cues, kind], i) => ({
+    filmGroups[id].map(([image, len, caption, cues, kind], i) => ({
       id,
       image,
       len,
@@ -354,12 +388,18 @@ function setCut(n, automatic = false) {
   awoken = 0
   const s = currentShot(),
     sig = s.kind === 'signal'
-  $('shotTag').textContent =
-    (s.id % 2 === 0 ? 'Capítulo ' + roman[s.id / 2] + '  ·  ' : '') + slips[s.id]
-  $('shotName').textContent = sceneTitles[s.id]
+  if (s.id === 'credits') {
+    $('stage').dataset.credit = s.kind
+  } else {
+    delete $('stage').dataset.credit
+    $('shotTag').textContent =
+      (s.id % 2 === 0 ? 'Capítulo ' + roman[s.id / 2] + '  ·  ' : '') + slips[s.id]
+    $('shotName').textContent = sceneTitles[s.id]
+  }
   $('signal').hidden = !sig || autoSignal
   $('safemark').hidden = !(
     canSave &&
+    s.id !== 'credits' &&
     s.id % 2 === 1 &&
     s.position === 0 &&
     !autoSignal &&
@@ -369,13 +409,13 @@ function setCut(n, automatic = false) {
   $('previous').style.visibility = selected === 0 ? 'hidden' : 'visible'
   $('forward').style.visibility = sig ? 'hidden' : 'visible'
   $('continueLabel').textContent =
-    selected === filmList.length - 1
-      ? s.id === 7
-        ? 'Final'
+    s.id === 7 && s.position === segments[7].length - 1
+      ? 'Créditos'
+      : selected < filmList.length - 1
+        ? 'Seguir'
         : autoSignal
           ? 'Volver'
           : 'Jugar'
-      : 'Seguir'
   $('reel')
     .querySelectorAll('b')
     .forEach((b, i) => (b.style.transform = i < selected ? 'scaleX(1)' : 'scaleX(0)'))
@@ -434,20 +474,27 @@ function afterChapter(nivel = index) {
   const n = nivel + 1
   screenFilm([2 * n - 1, 2 * n], () => loadChapter(n))
 }
+function showCredits() {
+  screenFilm(['credits'], showTitle)
+}
+function showFinish() {
+  $('finalscore').textContent = 'Cuatro capítulos  ·  ' + rankTotal() + ' puntos en total'
+  showScreen('finish')
+  paintMovie()
+  sound('on')
+}
 function showEnding() {
   if (!finished()) return
   screenFilm([7], () => {
     memory.epilogue = false
     persist()
-    $('finalscore').textContent = 'Cuatro capítulos  ·  ' + rankTotal() + ' puntos en total'
-    showScreen('finish')
-    paintMovie()
-    sound('on')
+    screenFilm(['credits'], showFinish)
   })
 }
 function replay() {
   if (!completed()) return
   const parts = Array.from({ length: 2 * completed() }, (_, i) => i)
+  if (finished()) parts.push('credits')
   screenFilm(
     parts,
     () => {

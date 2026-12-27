@@ -40,3 +40,9 @@ El 8 de julio, Tuquito y su hermanita Luz se buscan entre las cañas con una se�
 4. **Casa Histórica.** Ya es 9 de julio. El último farol cuelga de la cadena del Familiar. Al encontrar a Luz, el jugador hace la seña. Esta vez contestan todas las luces y la cadena se rompe. El Familiar corre libre hacia el cerro. Al amanecer, los hermanos aprenden a esperar un poquito más por las otras luces que vuelven a casa.
 
 La escena final espera una acción del jugador para responderle a Luz. En la reproducción del relato desde el menú, la respuesta avanza sola. El guion completo, los tiempos y las señales de sonido están en [historia.js](../src/historia.js).
+
+## Créditos
+
+Después del epílogo, los créditos vuelven al puente, al ingenio y al amanecer. La música se apaga y quedan las luces de los hermanos. Hacen la seña y, tras una pausa, una luz lejana les contesta. La secuencia dura 19 segundos. Al terminar o saltarla, aparece el puntaje final con las opciones de volver a la portada o jugar La noche eterna.
+
+El botón **Créditos** de la portada permite ver la misma secuencia en cualquier momento y vuelve al menú sin modificar el progreso. También se incluye al reproducir el relato completo. Usá P para pausar o Esc para saltar.

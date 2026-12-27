@@ -2066,6 +2066,19 @@ button:focus-visible {
   height: 1em;
   background: #d5deef40;
 }
+#stage #links {
+  gap: clamp(3px, 0.54cqw, 12px);
+  white-space: nowrap;
+}
+#stage #links button {
+  gap: 0.39em;
+  padding-inline: 0.3em;
+}
+@media (max-width: 870px) and (orientation: landscape), (max-width: 365px) {
+  #stage #links svg {
+    display: none;
+  }
+}
 #progress {
   position: absolute;
   left: 4.5%;
@@ -2169,6 +2182,110 @@ button:focus-visible {
 }
 #words i {
   color: #ffde91;
+}
+#stage[data-credit] #hudfilm > div:first-child,
+#stage[data-credit] #shotTools {
+  display: none;
+}
+#stage[data-credit] #hudfilm {
+  left: auto;
+}
+#stage[data-credit] #shade {
+  background: linear-gradient(0deg, #010813f7, #041021bd 23%, transparent 54%);
+}
+#stage[data-credit='farewell'] #shade {
+  background: linear-gradient(90deg, #030a11d9, #04111c75 36%, transparent 61%);
+  opacity: var(--credit-ui);
+}
+#stage[data-credit='farewell'] #hudfilm:not(:focus-within) {
+  opacity: var(--credit-ui);
+}
+#stage[data-credit] #subtitles {
+  width: 58%;
+  right: 3%;
+  bottom: 9%;
+}
+#stage[data-credit='inspiration'] #subtitles {
+  right: auto;
+  left: 3%;
+  bottom: 6%;
+  width: 48%;
+}
+#stage[data-credit='farewell'] #subtitles {
+  right: auto;
+  left: 2%;
+  bottom: 50%;
+  width: 44%;
+  transform: translateY(50%);
+}
+#stage[data-credit] #words {
+  max-width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 1.1cqw;
+  white-space: normal;
+  text-shadow: 0 2px 10px #020913, 0 3px 24px #0009;
+}
+#stage[data-credit] .eyebrow {
+  font-size: max(10px, 0.91cqw);
+  letter-spacing: 0.2em;
+  white-space: normal;
+}
+#stage[data-credit] #words strong {
+  color: #ffebba;
+  font: normal 4.6cqw/1.05 Georgia, serif;
+  letter-spacing: -0.04em;
+}
+#stage[data-credit] #words em {
+  max-width: 19em;
+  font-size: max(15px, 2.03cqw);
+  line-height: 1.22;
+  color: #fff0d0;
+}
+#stage[data-credit] .craft {
+  font: 500 max(12px, 1.17cqw)/1.46 'Segoe UI', sans-serif;
+  color: #d6e0e1;
+}
+#stage[data-credit='farewell'] .eyebrow {
+  margin-top: 1.15cqw;
+}
+@media (max-aspect-ratio: 1/1) {
+  #stage[data-scene='cine'][data-credit] {
+    background: #030a11;
+  }
+  #stage[data-scene='cine'][data-credit] #film {
+    top: 40%;
+    height: min(52cqh, 70cqw);
+    object-fit: cover;
+    object-position: center;
+    mask-image: linear-gradient(transparent, black 12%, black 86%, transparent);
+  }
+  #stage[data-scene='cine'][data-credit] #shade {
+    background: none;
+  }
+  #stage[data-credit] #subtitles {
+    top: calc(40% + min(26cqh, 35cqw));
+    bottom: 7%;
+    width: 94%;
+    left: 3%;
+    transform: none;
+  }
+  #stage[data-credit] #words {
+    gap: min(3.5cqw, 2cqh);
+  }
+  #stage[data-credit] #words strong {
+    font-size: min(8.6cqw, 6cqh);
+  }
+  #stage[data-credit] #words em {
+    font-size: min(5.55cqw, 3.9cqh);
+  }
+  #stage[data-credit] .eyebrow {
+    font-size: clamp(10px, 2.42cqw, 16px);
+    letter-spacing: 0.14em;
+  }
+  #stage[data-credit] .craft {
+    font-size: clamp(12px, 3.4cqw, 2.5cqh);
+  }
 }
 #shotTools {
   bottom: 2%;
