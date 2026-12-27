@@ -106,11 +106,19 @@ window.addEventListener('keydown', (e) => {
 })
 for (const [id, f] of Object.entries({ go: proceed, reset: restart, pause, audio: mute, help }))
   bindButton(id, f)
-$('off').onclick = (e) => {
-  e.currentTarget.blur()
+function useBlackout() {
   if (!ready || mode) return
+  $('off').blur()
   enableSound()
   blackout()
+}
+$('off').onpointerdown = (e) => {
+  if (e.button !== 0) return
+  e.preventDefault()
+  useBlackout()
+}
+$('off').onclick = (e) => {
+  if (!e.detail) useBlackout()
 }
 function point(e) {
   const r = canvas.getBoundingClientRect()

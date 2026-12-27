@@ -53,6 +53,8 @@ Las claves permiten conservar partidas al actualizar el juego en la misma ubicac
 
 ## Verificación
 
+La prueba táctil opcional usa Chrome y Playwright. Con Playwright instalado, ejecutá `node scripts/probar-controles.cjs` desde la raíz o agregá `dist/index.html` como argumento para probar el portátil. Comprueba la luna con uno y dos dedos y el acceso a los controles de ayuda en cuatro tamaños de pantalla.
+
 `npm test` valida el banco sin escribir, comprueba la sintaxis y ejecuta [juego.test.mjs](../test/juego.test.mjs) con una interfaz simulada. Los [recorridos](../test/recorridos.json) reproducen pares de paso y acción. Las acciones 0 a 3 son direcciones y 4 activa el apagón. Un cambio intencional de mapa, velocidad o comportamiento puede requerir registrar un recorrido nuevo. Comprobá el punto de divergencia antes de reemplazarlo.
 
 Las pruebas de lógica cubren la apertura y el cruce de la salida, el guardado, las cuatro rutas, el apagón, los facones, los recursos del relato y la conectividad de 80 combinaciones de semilla y ronda. Para revisar presentación, audio y controles en un navegador, probá lo siguiente.
