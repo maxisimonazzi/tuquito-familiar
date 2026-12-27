@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.wav binary
+*.mp3 binary
+*.mp4 binary
+*.blend binary
+assets/juego/banco.js -diff -merge linguist-generated=true
