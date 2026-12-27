@@ -2,6 +2,7 @@
   "name": "tuquito-familiar",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Tuquito y el Familiar, una aventura de laberintos en Tucumán",
   "scripts": {
     "build": "node scripts/build.mjs",

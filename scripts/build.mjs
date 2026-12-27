@@ -85,8 +85,13 @@ function resources(embedAll, audio) {
 
 function bundle(audio) {
   const html = source('index.html')
+  const license = source('LICENSE').trim()
   const scripts = []
   const result = html
+    .replace(
+      /<link rel="license" href="LICENSE"\s*\/?>/,
+      () => '<script type="text/plain" id="license">\n' + license + '\n</script>'
+    )
     .replace(
       /<link rel="icon" href="([^"]+)"\s*\/?>/,
       (_, file) => '<link rel="icon" href="' + data(file, 'image/svg+xml') + '">'
@@ -100,6 +105,7 @@ function bundle(audio) {
       scripts.push(js)
       return '<script>\n' + js + '</script>'
     })
+  if (!license || !result.includes(license)) throw Error('Falta la licencia en el HTML portátil')
   if (!scripts.length || /<script[^>]+src=|<link[^>]+href="(?!data:)/.test(result))
     throw Error('Quedaron referencias externas en el HTML portátil')
   new Script(scripts.join('\n'), { filename: 'juego.js' })

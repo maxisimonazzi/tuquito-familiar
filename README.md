@@ -4,7 +4,7 @@ Aventura de laberintos ambientada en Tucumán. Tuquito sigue el rastro de su her
 
 ## Jugar
 
-Abrí [index.html](index.html) en el navegador. Funciona sin conexión y con doble clic. Mantené `src/` y `assets/juego/` junto al HTML. Si querés llevar el juego en un solo archivo, usá la versión portátil que se genera con el comando de abajo.
+Abrí [index.html](index.html) en el navegador. Funciona sin conexión y con doble clic. Mantené `src/`, `assets/juego/` y `LICENSE` junto al HTML. Si querés llevar el juego en un solo archivo, usá la versión portátil que se genera con el comando de abajo.
 
 | Acción | Control |
 | --- | --- |
@@ -46,3 +46,9 @@ npm test
 | Recuperar las ilustraciones en PNG y el audio original | [Originales](assets/originales/) |
 | Revisar bocetos, otras tomas, modelos de Blender y videos de desarrollo | [Archivo de producción](assets/archivo/) |
 | Ver el adelanto de 69 segundos | [Adelanto en MP4](assets/difusion/adelanto.mp4) |
+
+## Licencia y distribución
+
+Tuquito y el Familiar se distribuye bajo la [licencia MIT](LICENSE). Conservá el aviso de autoría y la licencia en las copias o porciones sustanciales del juego que redistribuyas.
+
+Para compartir el juego con jugadores alcanza con `dist/index.html`. Incluye la licencia, el código y los recursos jugables. Los originales, el archivo de producción y el historial de Git quedan fuera de esa distribución.
