@@ -1,5 +1,14 @@
 /dist/
 /node_modules/
+/assets/archivo/
+/assets/originales/
+/docs/informe*.md
+/docs/INFORME*.md
+/test-results/
+/playwright-report/
+/.cache/
+/.env
+/.env.*
 .DS_Store
 Thumbs.db
 *.blend[0-9]*
