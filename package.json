@@ -6,7 +6,11 @@
   "description": "Tuquito y el Familiar, una aventura de laberintos en Tucumán",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node scripts/build.mjs --check && node --test"
+    "test": "node scripts/build.mjs --check && node --test",
+    "test:ui": "node scripts/probar-controles.cjs && node scripts/probar-controles.cjs dist/index.html"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
   },
   "engines": {
     "node": ">=20"

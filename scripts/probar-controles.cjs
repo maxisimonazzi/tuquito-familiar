@@ -3,10 +3,44 @@ const { resolve } = require('node:path')
 const { pathToFileURL } = require('node:url')
 const { chromium } = require('playwright')
 
+async function openGame(browser, touch) {
+  const page = await browser.newPage({ hasTouch: touch, isMobile: touch, offline: true })
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.addInitScript(() => { window.requestAnimationFrame = () => 0 })
+  await page.goto(pathToFileURL(resolve(__dirname, '..', process.argv[2] || 'index.html')).href)
+  await page.waitForFunction('ready', null, { polling: 25 })
+  assert(await page.locator('#campaign').isVisible())
+  await page.keyboard.press('Enter')
+  assert(await page.evaluate('screenId === "cine"'))
+  await page.keyboard.press('Escape')
+  assert(await page.evaluate('screenId === "game" && game === "start"'))
+  return { page, errors }
+}
+
+async function verifyKeyboard(browser) {
+  const { page, errors } = await openGame(browser, false)
+  await page.keyboard.press('ArrowLeft')
+  await page.evaluate('for (let i = 0; i < 120; i++) tick(); draw()')
+  assert(await page.evaluate('game === "run" && eaten > 0 && charge === maxCharge'))
+  await page.keyboard.press('Space')
+  assert(await page.evaluate('hiddenTicks > 0 && uses === 1'))
+  await page.keyboard.press('p')
+  assert(await page.evaluate('mode === "pause"'))
+  assert(await page.locator('#mixPanel').isVisible())
+  await page.keyboard.press('Escape')
+  assert(await page.evaluate('!mode && game === "run"'))
+  assert.deepEqual(errors, [])
+  await page.close()
+  console.log('Teclado, apagón, pausa y vuelta al juego correctos')
+}
+
 async function verify() {
   const browser = await chromium.launch({ channel: 'chrome' })
   try {
-    const page = await browser.newPage({ hasTouch: true, isMobile: true, offline: true })
+    console.log('Prueba sin conexión de', process.argv[2] || 'index.html')
+    await verifyKeyboard(browser)
+    const { page, errors } = await openGame(browser, true)
     const input = await page.context().newCDPSession(page)
     const touch = (type, ...touchPoints) => input.send('Input.dispatchTouchEvent', { type, touchPoints })
     const center = (selector, id) =>
@@ -18,11 +52,6 @@ async function verify() {
         if (!element.contains(target)) throw Error(element.id + ' tapado por ' + target?.tagName)
         return { x, y, id }
       }, id)
-    await page.addInitScript(() => { window.requestAnimationFrame = () => 0 })
-    await page.goto(pathToFileURL(resolve(__dirname, '..', process.argv[2] || 'index.html')).href)
-    await page.waitForFunction('ready', null, { polling: 25 })
-    await page.keyboard.press('Enter')
-    await page.keyboard.press('Escape')
     for (const [width, height] of [[320, 568], [375, 812], [820, 1180], [844, 390]]) {
       await page.setViewportSize({ width, height })
       const moon = await center('#off', 2)
@@ -56,6 +85,7 @@ async function verify() {
       await page.keyboard.press('ArrowLeft')
       assert(await page.evaluate('game === "run" && lives === 2 && desired === 2'))
     }
+    assert.deepEqual(errors, [])
     console.log('La nueva vida espera una pulsación nueva')
   } finally {
     await browser.close()
