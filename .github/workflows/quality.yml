@@ -1,0 +1,121 @@
+name: Tuquito y el Familiar
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: Publicar en GitHub Pages si se ejecuta desde main
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tuquito-${{ github.event.pull_request.number || github.ref }}-${{ github.event_name == 'workflow_dispatch' && !inputs.publicar && 'manual' || 'ci' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    name: Probar y compilar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PUBLICAR: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publicar)) }}
+    outputs:
+      index_hash: ${{ steps.site.outputs.index_hash }}
+      video_hash: ${{ steps.site.outputs.video_hash }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Verificar que el material privado esté fuera del repositorio
+        shell: bash
+        run: |
+          if [[ -n "$(git ls-files -- assets/archivo/ assets/originales/ ':(icase,glob)docs/informe*.md' '.env*' node_modules/ test-results/ playwright-report/ dist/)" ]]; then
+            echo "::error::Se encontraron archivos privados o generados entre los archivos versionados."
+            exit 1
+          fi
+      - name: Probar los capítulos, la historia, el guardado y La noche eterna
+        run: npm test
+      - name: Generar la versión portátil
+        run: npm run build
+      - name: Probar el teclado y la pantalla táctil sin conexión en ambas versiones
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run test:ui
+      - name: Preparar únicamente el juego y el adelanto
+        id: site
+        if: env.PUBLICAR == 'true'
+        shell: bash
+        run: |
+          site="$RUNNER_TEMP/site"
+          install -Dm644 dist/index.html "$site/index.html"
+          install -Dm644 assets/difusion/adelanto.mp4 "$site/assets/difusion/adelanto.mp4"
+          cd "$site"
+          echo "index_hash=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "video_hash=$(sha256sum assets/difusion/adelanto.mp4 | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Subir el sitio verificado
+        if: env.PUBLICAR == 'true'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    name: Publicar en GitHub Pages
+    needs: verify
+    if: github.ref == 'refs/heads/main' && needs.verify.outputs.index_hash != '' && needs.verify.outputs.video_hash != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    outputs:
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Desplegar la versión probada
+        id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+
+  check:
+    name: Verificar el juego y el video en la URL pública
+    needs: [verify, deploy]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions: {}
+    steps:
+      - name: Comparar las descargas con la compilación de este commit
+        env:
+          SITE: ${{ needs.deploy.outputs.url }}
+          INDEX_HASH: ${{ needs.verify.outputs.index_hash }}
+          VIDEO_HASH: ${{ needs.verify.outputs.video_hash }}
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          comprobar() {
+            local path="$1" hash="$2"
+            for intento in {1..8}; do
+              if curl -fsSL --max-time 40 "${SITE%/}/$path?build=$GITHUB_SHA" -o descarga &&
+                 printf '%s  descarga\n' "$hash" | sha256sum --check --status; then
+                echo "Verificado ${path:-index.html}"
+                return 0
+              fi
+              sleep 5
+            done
+            echo "::error::La descarga de ${path:-index.html} no coincide con la versión probada."
+            return 1
+          }
+          comprobar "" "$INDEX_HASH"
+          comprobar assets/difusion/adelanto.mp4 "$VIDEO_HASH"
+          echo "### [Jugar Tuquito y el Familiar]($SITE)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Versión verificada de $GITHUB_SHA · [Ver adelanto](${SITE%/}/assets/difusion/adelanto.mp4)" >> "$GITHUB_STEP_SUMMARY"

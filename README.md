@@ -36,3 +36,5 @@ Movete con las **flechas** o **WASD**. Juntá seis terrones con la luz encendida
 **Espacio** para apagarte. En el celular, deslizá el dedo o usá la cruceta y tocá la luna.
 
 Al terminar la historia desbloqueás **La noche eterna**, con un laberinto nuevo en cada ronda.
+
+[Cómo probar el juego y trabajar con los fuentes](docs/arquitectura.md)

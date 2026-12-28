@@ -1,5 +1,11 @@
 # Arquitectura y mantenimiento
 
+## Probar el juego
+
+Abrí [index.html](../index.html) con doble clic o jugá en [GitHub Pages](https://maxisimonazzi.github.io/tuquito-familiar/). La [guía de diseño](diseno.md) cubre las reglas y contiene el final de la historia.
+
+Para trabajar con los fuentes usá Node.js 20 o posterior y npm. Desde la raíz, ejecutá `npm run build` para construir el portátil y `npm test` para verificar el juego. Ambos comandos funcionan sin instalar paquetes. El navegador se usa en una prueba adicional, que se explica más abajo.
+
 ## Desde la portada hasta el primer movimiento
 
 [index.html](../index.html) contiene las pantallas y fija el orden de carga. Los archivos de [src](../src/) son scripts clásicos de JavaScript en modo estricto. Comparten variables y funciones para que el juego abra directamente desde el disco. Los estilos están en [estilos.css](../src/estilos.css).
@@ -21,11 +27,11 @@
 
 ## Editar el relato y los recursos
 
-Las escenas se componen en tiempo real. Los videos de [difusión](../assets/difusion/) y [archivo](../assets/archivo/) son independientes del juego.
+Las escenas se componen en tiempo real. El [adelanto](../assets/difusion/adelanto.mp4) y las capturas del README son independientes del juego.
 
 - **Relato.** `segments` contiene ocho secuencias, dos por capítulo. Cada plano guarda la clave de imagen, la duración en segundos, el texto, los pares de tiempo y sonido, y un efecto opcional. El plano `signal` tiene duración cero y espera la seña del jugador. Si cambiás el orden de los planos, revisá también `scoreCue()` en [sonido.js](../src/sonido.js).
 - **Créditos.** `creditRoll` en [historia.js](../src/historia.js) usa el mismo formato. `creditCall` y `creditReply` sincronizan los sonidos con los destellos de `paintCredits()` en [cinematicas.js](../src/cinematicas.js). Si cambiás las duraciones, verificá que el pasaje `movements.credits` termine antes de la primera seña.
-- **Imágenes.** Guardá los originales en [originales](../assets/originales/). El juego utiliza WebP en [juego](../assets/juego/). El nombre de cada archivo de `escenas/` sin extensión es su clave en `FRAMES`. Las claves de mapas, sprites e interfaz se definen en `mapFiles` de [build.mjs](../scripts/build.mjs). Los modelos de Blender y sus renders están en [archivo/blender](../assets/archivo/blender/). Para editar los personajes que se ven en pantalla, empezá por [sprites](../assets/juego/sprites/).
+- **Imágenes.** El juego utiliza WebP en [juego](../assets/juego/). El nombre de cada archivo de `escenas/` sin extensión es su clave en `FRAMES`. Las claves de mapas, sprites e interfaz se definen en `mapFiles` de [build.mjs](../scripts/build.mjs). Para editar los personajes, empezá por [sprites](../assets/juego/sprites/). Los originales y el material de producción quedan fuera de Git.
 - **Efectos.** Agregá un WAV PCM de 16 bits, mono, a 32 kHz en [efectos](../assets/juego/efectos/). La clave del clip es el nombre sin extensión. En el juego, `chainMotion()` dispara la cadena al acercarse a seis casillas. Para repetirla, el Familiar debe alejarse al menos ocho casillas durante 0,4 segundos y deben pasar 8,5 segundos desde el disparo anterior. `sound()` alterna las tomas y corta la cadena al recoger el facón.
 - **Música.** [tuquito.mp3](../assets/juego/musica/tuquito.mp3) contiene los distintos pasajes. `movements` define sus puntos de entrada, salida y repetición. `scoreCue()` elige el pasaje y su volumen. Los dos controles de la pausa actúan por separado sobre música y efectos. El valor 80 reproduce la mezcla de referencia.
 
@@ -53,7 +59,7 @@ Las claves permiten conservar partidas al actualizar el juego en la misma ubicac
 
 ## Verificación
 
-La prueba táctil opcional usa Chrome y Playwright. Con Playwright instalado, ejecutá `node scripts/probar-controles.cjs` desde la raíz o agregá `dist/index.html` como argumento para probar el portátil. Comprueba la luna con uno y dos dedos y el acceso a los controles de ayuda en cuatro tamaños de pantalla.
+Para probar los controles, instalá Chrome y ejecutá `npm ci`, `npm run build` y `npm run test:ui`. Playwright abre los dos HTML sin conexión, prueba el teclado, el apagón y la pausa, y simula uno y dos dedos en cuatro tamaños de pantalla. Después de una captura comprueba que Tuquito espere una nueva pulsación.
 
 `npm test` valida el banco sin escribir, comprueba la sintaxis y ejecuta [juego.test.mjs](../test/juego.test.mjs) con una interfaz simulada. Los [recorridos](../test/recorridos.json) reproducen pares de paso y acción. Las acciones 0 a 3 son direcciones y 4 activa el apagón. Un cambio intencional de mapa, velocidad o comportamiento puede requerir registrar un recorrido nuevo. Comprobá el punto de divergencia antes de reemplazarlo.
 
@@ -62,3 +68,11 @@ Las pruebas de lógica cubren la apertura y el cruce de la salida, el guardado, 
 1. Abrí tanto la raíz como el portátil sin conexión. Comprobá portada, secuencia del puente, pausa, vuelta al juego y un giro anticipado.
 2. Cambiá música y efectos por separado. Recargá la misma página. Probá también silenciar, perder el foco y volver.
 3. Verificá que el último terrón abra la salida, que cruzarla guarde el capítulo y que el epílogo espere la seña. Revisá la rotación de los cuatro escenarios en La noche eterna.
+
+## Publicar en GitHub Pages
+
+[El flujo de Actions](../.github/workflows/quality.yml) comprueba el banco antes de compilar. Si modificás un recurso, ejecutá `npm run build` y guardá también los cambios de `assets/juego/banco.js`. Esto mantiene el juego listo para abrir apenas se clona el repositorio.
+
+Cada propuesta de cambios pasa por las pruebas. Al subir a `main`, si pasan, Actions publica únicamente el HTML portátil y el adelanto. Después descarga ambos desde la dirección pública y comprueba que sus huellas SHA-256 coincidan con las del armado. El historial de ejecuciones queda en [Actions](https://github.com/maxisimonazzi/tuquito-familiar/actions/workflows/quality.yml).
+
+La ejecución manual corre las mismas pruebas. Para volver a publicar, elegí `main` y marcá **Publicar en GitHub Pages**.
