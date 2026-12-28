@@ -8,7 +8,7 @@
   [![Web Audio](https://img.shields.io/badge/Web_Audio-005C84.svg?style=for-the-badge&logoSize=auto)](https://developer.mozilla.org/es/docs/Web/API/Web_Audio_API)
   [![Licencia MIT](https://img.shields.io/badge/Licencia-MIT-ff9f1c?style=for-the-badge&logoSize=auto)](LICENSE)
 
-  **[▶ Jugar ahora](https://maxisimonazzi.github.io/tuquito-familiar/)** ・ [Ver el adelanto (1 min 9 s)](https://maxisimonazzi.github.io/tuquito-familiar/assets/difusion/adelanto.mp4)
+  **[▶ Jugar ahora](https://maxisimonazzi.github.io/tuquito-familiar/)** ・ [Ver el adelanto (1 min 9 s)](#adelanto)
 </div>
 
 **Dos cortitas. Una larga.** Es la seña que usan Tuquito y su hermanita Luz para encontrarse
@@ -37,4 +37,8 @@ Movete con las **flechas** o **WASD**. Juntá seis terrones con la luz encendida
 
 Al terminar la historia desbloqueás **La noche eterna**, con un laberinto nuevo en cada ronda.
 
-[Cómo probar el juego y trabajar con los fuentes](docs/arquitectura.md)
+## Adelanto
+
+https://github.com/user-attachments/assets/682791cd-c25c-4c64-aef0-e58c1975141c
+
+[Ver el video en GitHub Pages](https://maxisimonazzi.github.io/tuquito-familiar/assets/difusion/adelanto.mp4) · [Cómo probar el juego y trabajar con los fuentes](docs/arquitectura.md)
