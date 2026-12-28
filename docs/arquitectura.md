@@ -27,7 +27,7 @@ Para trabajar con los fuentes usá Node.js 20 o posterior y npm. Desde la raíz,
 
 ## Editar el relato y los recursos
 
-Las escenas se componen en tiempo real. El [adelanto](../assets/difusion/adelanto.mp4) y las capturas del README son independientes del juego.
+Las escenas se componen en tiempo real. El [adelanto](https://maxisimonazzi.github.io/tuquito-familiar/assets/difusion/adelanto.mp4) y las capturas del README son independientes del juego.
 
 - **Relato.** `segments` contiene ocho secuencias, dos por capítulo. Cada plano guarda la clave de imagen, la duración en segundos, el texto, los pares de tiempo y sonido, y un efecto opcional. El plano `signal` tiene duración cero y espera la seña del jugador. Si cambiás el orden de los planos, revisá también `scoreCue()` en [sonido.js](../src/sonido.js).
 - **Créditos.** `creditRoll` en [historia.js](../src/historia.js) usa el mismo formato. `creditCall` y `creditReply` sincronizan los sonidos con los destellos de `paintCredits()` en [cinematicas.js](../src/cinematicas.js). Si cambiás las duraciones, verificá que el pasaje `movements.credits` termine antes de la primera seña.
@@ -72,6 +72,8 @@ Las pruebas de lógica cubren la apertura y el cruce de la salida, el guardado, 
 ## Publicar en GitHub Pages
 
 [El flujo de Actions](../.github/workflows/quality.yml) comprueba el banco antes de compilar. Si modificás un recurso, ejecutá `npm run build` y guardá también los cambios de `assets/juego/banco.js`. Esto mantiene el juego listo para abrir apenas se clona el repositorio.
+
+Git ignora los tres MP4 de `assets/difusion/` (horizontal, reel y WhatsApp). Para renovar el adelanto, subí el horizontal como adjunto de GitHub, reemplazá su URL en el README y actualizá `VIDEO_SHA256` en el flujo de Actions. El flujo descarga el adjunto desde el reproductor y verifica su huella antes de publicarlo.
 
 Cada propuesta de cambios pasa por las pruebas. Al subir a `main`, si pasan, Actions publica únicamente el HTML portátil y el adelanto. Después descarga ambos desde la dirección pública y comprueba que sus huellas SHA-256 coincidan con las del armado. El historial de ejecuciones queda en [Actions](https://github.com/maxisimonazzi/tuquito-familiar/actions/workflows/quality.yml).
 

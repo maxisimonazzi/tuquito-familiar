@@ -39,7 +39,7 @@ jobs:
       - name: Verificar que el material privado esté fuera del repositorio
         shell: bash
         run: |
-          if [[ -n "$(git ls-files -- assets/archivo/ assets/originales/ ':(icase,glob)docs/informe*.md' '.env*' node_modules/ test-results/ playwright-report/ dist/)" ]]; then
+          if [[ -n "$(git ls-files -- assets/archivo/ assets/originales/ ':(icase,glob)assets/difusion/*.mp4' ':(icase,glob)docs/informe*.md' '.env*' node_modules/ test-results/ playwright-report/ dist/)" ]]; then
             echo "::error::Se encontraron archivos privados o generados entre los archivos versionados."
             exit 1
           fi
@@ -51,17 +51,29 @@ jobs:
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npm run test:ui
-      - name: Preparar únicamente el juego y el adelanto
+      - name: Verificar el adjunto del README y preparar el sitio
         id: site
         if: env.PUBLICAR == 'true'
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VIDEO_SHA256: 971ac866f56adfc724525c85f79812f9aa415a12a703c1785713f62ad8bf83a0
         run: |
           site="$RUNNER_TEMP/site"
           install -Dm644 dist/index.html "$site/index.html"
-          install -Dm644 assets/difusion/adelanto.mp4 "$site/assets/difusion/adelanto.mp4"
+          mkdir -p "$site/assets/difusion"
+          html=$(gh api markdown -f mode=gfm -f context="$GITHUB_REPOSITORY" -F text=@README.md)
+          player='<video[[:space:]]+([^>]*[[:space:]])?src="(https://(private-)?user-images\.githubusercontent\.com/[^"]+)"'
+          if [[ ! "$html" =~ $player ]]; then
+            echo "::error::GitHub no devolvió el video del README."
+            exit 1
+          fi
+          video_url="${BASH_REMATCH[2]}"
           cd "$site"
+          curl -fsSL --proto '=https' --retry 3 --max-time 120 "${video_url//&amp;/\&}" -o assets/difusion/adelanto.mp4
+          echo "$VIDEO_SHA256  assets/difusion/adelanto.mp4" | sha256sum --check
           echo "index_hash=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-          echo "video_hash=$(sha256sum assets/difusion/adelanto.mp4 | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "video_hash=$VIDEO_SHA256" >> "$GITHUB_OUTPUT"
       - name: Subir el sitio verificado
         if: env.PUBLICAR == 'true'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf

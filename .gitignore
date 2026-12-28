@@ -1,6 +1,7 @@
 /dist/
 /node_modules/
 /assets/archivo/
+/assets/difusion/*.mp4
 /assets/originales/
 /docs/informe*.md
 /docs/INFORME*.md
