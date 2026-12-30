@@ -17,13 +17,11 @@ function updateLamp() {
   else if (gateOpen())
     msg = hero.n === mill || hero.n === lane ? '↑ Cruzá la puerta' : 'Salida abierta · ' + world.where
   else if (game === 'start')
-    msg = fullView
-      ? 'La noche vuelve al moverte'
-      : runTicks === 0
-        ? matchMedia('(pointer:coarse)').matches
-          ? 'Deslizá para correr'
-          : 'Tocá una flecha para arrancar'
-        : 'Otra vida · Elegí una dirección'
+    msg = runTicks
+      ? 'Otra vida · Elegí una dirección'
+      : touchPlay.matches
+        ? 'Deslizá para correr'
+        : 'Tocá una flecha para arrancar'
   else if (hunt) msg = 'Facón · Invulnerable por ' + countdown(hunt)
   else if (quiet) {
     msg = 'A oscuras · ' + countdown(hiddenTicks)
@@ -64,43 +62,11 @@ function updateLamp() {
   }
 }
 
-const prefKey = 'tuquito.historia.v1'
 const roman = ['I', 'II', 'III', 'IV']
 let screenId = 'loading',
   bookMode = '',
   messageTimeout,
-  rememberFocus,
-  canSave = true
-const completed = () => {
-  const n = memory.wins.findIndex((x) => !x)
-  return n < 0 ? levels.length : n
-}
-const finished = () => completed() === levels.length
-const rankTotal = () => memory.wins.reduce((sum, n) => sum + n, 0)
-function readSave() {
-  let record
-  try {
-    record = JSON.parse(localStorage.getItem(prefKey))
-  } catch (e) {
-    if (e.name !== 'SyntaxError') canSave = false
-  }
-  const positive = (n) => (Number.isSafeInteger(n) && n > 0 ? n : 0)
-  const wins = levels.map((l, i) => Math.min(positive(record?.wins?.[i]), l.tiles.length * 10 + 90))
-  let gap = false
-  for (const [i, v] of wins.entries()) {
-    if (!v) gap = true
-    if (gap) wins[i] = 0
-  }
-  const pending = positive(record?.pending)
-  return {
-    wins,
-    pending: pending <= 3 && wins[pending - 1] && !wins[pending] ? pending : 0,
-    silent: record?.silent === true,
-    epilogue: wins[3] > 0 && record?.epilogue === true,
-  }
-}
-const memory = readSave()
-soundOn = !memory.silent
+  rememberFocus
 function toast(str, time = 3700) {
   clearTimeout(messageTimeout)
   $('toast').textContent = str
@@ -108,28 +74,10 @@ function toast(str, time = 3700) {
   messageTimeout = setTimeout(() => ($('toast').hidden = true), time)
 }
 function storageWarning() {
-  canSave = false
   toast(
     'Tu navegador bloqueó el guardado. Conservás el avance mientras esta pestaña siga abierta.',
     5800
   )
-}
-function persist() {
-  try {
-    const old = readSave()
-    for (const [i, v] of old.wins.entries()) memory.wins[i] = Math.max(v, memory.wins[i])
-    localStorage.setItem(prefKey, JSON.stringify(memory))
-    canSave = true
-  } catch {
-    storageWarning()
-  }
-}
-function clearChapter() {
-  if (endless || index > completed() || eaten !== count || hero.n !== gate) return
-  if (index === completed() && index < 3) memory.pending = index + 1
-  memory.wins[index] = Math.max(memory.wins[index], points)
-  if (index === 3) memory.epilogue = true
-  persist()
 }
 function showScreen(id) {
   screenId = id
@@ -164,6 +112,10 @@ function showTitle() {
   saveBest()
   endless = false
   showScreen('front')
+  updateProgress()
+  paintMovie()
+}
+function updateProgress() {
   const k = completed()
   $('campaignName').textContent = memory.epilogue
     ? 'Ver el final'
@@ -191,7 +143,6 @@ function showTitle() {
       : k
         ? 'Próximo capítulo  ·  ' + levels[k].name
         : ''
-  paintMovie()
 }
 function updateVolume() {
   for (const id of ['volume', 'filmSound', 'audio']) {

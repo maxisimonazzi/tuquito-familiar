@@ -175,7 +175,6 @@ function removeSugar(n) {
 }
 
 function lightField() {
-  if (fullView && game === 'start') return () => 1
   const x = sx(hero),
     y = sy(hero)
   const flare = hunt ? clamp(Math.min((limit - hunt) / 45, hunt / 96), 0, 1) : 0

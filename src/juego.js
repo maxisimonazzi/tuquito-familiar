@@ -2,30 +2,8 @@
 
 let round = 1,
   runSeed = 0,
-  fullView = false,
-  bestScore = 0,
   oldBest = 0,
-  lastTotal = 0,
-  storedScore = 0
-const recordKey = 'tuquito.eterna.record'
-function readBest() {
-  try {
-    const value = Number(localStorage.getItem(recordKey))
-    if (Number.isSafeInteger(value) && value >= 0) return value
-  } catch {}
-  return 0
-}
-bestScore = storedScore = readBest()
-function saveBest() {
-  if (bestScore <= storedScore) return
-  try {
-    bestScore = Math.max(readBest(), bestScore)
-    localStorage.setItem(recordKey, String(bestScore))
-    storedScore = bestScore
-  } catch {
-    storageWarning()
-  }
-}
+  lastTotal = 0
 let index = 0,
   world,
   start,
@@ -34,11 +12,9 @@ let index = 0,
   lane,
   gate,
   layout,
-  board,
   shrines,
   ways,
   lengths,
-  passable,
   count,
   baseDog,
   doorX,
@@ -71,12 +47,12 @@ function configure() {
   doorX = world.door ? mapped(world.door[0], world.ax, px) : px(world.exit)
   if (world.door && world.mirror) doorX = W - doorX
   doorY = world.door ? mapped(world.door[1], world.ay, py) : py(2) + 7
-  board = layout.concat(lane, gate)
+  const board = layout.concat(lane, gate)
+  const passable = new Set(board)
   ways = new Array(total)
   lengths = new Array(total)
-  passable = new Set(board)
   baseDog = (world.speed * 8) / clockRate
-  count = layout.length - shrines.length - 3
+  count = sugarCount(world)
   for (const n of board) {
     ways[n] = directions.map((d) => {
       const x = X(n) + dx[d],
@@ -211,7 +187,6 @@ function requestDir(d) {
   if (!ready || mode || screenId !== 'game') return
   if (game === 'start') {
     game = 'run'
-    fullView = false
     updatePreview()
     lag = 0
     last = performance.now()
@@ -282,7 +257,7 @@ function enterMill() {
   burst = 0.55
   night = 0
   lit = 0
-  if (!endless) clearChapter()
+  if (!endless && gateOpen() && hero.n === gate) saveChapter(index, points)
   sound('win')
   puff(doorX, doorY, 31, '#ffe29d', 132)
 }
@@ -306,7 +281,7 @@ function collect(n) {
   if (item === 1) {
     removeSugar(n)
     eaten++
-    points += 10
+    points += sugarPoints
     chewDebt += chew
     hold = Math.floor(chewDebt)
     chewDebt -= hold
@@ -327,7 +302,7 @@ function collect(n) {
     sound('sugar')
     if (eaten === count) unlock()
   } else {
-    points += 50
+    points += bladePoints
     hold = 7
     hunt = limit
     burst = 1

@@ -86,11 +86,11 @@ function prepareBoard() {
 function loadChapter(n) {
   if (!Number.isInteger(n) || n > completed() || n < 0 || n >= levels.length) return
   if (n > 0 && memory.pending === n) {
-    memory.pending = 0
-    persist()
+    persist((save) => {
+      if (save.pending === n) save.pending = 0
+    })
   }
   endless = false
-  fullView = false
   index = n
   round = 1
   showScreen('game')
@@ -114,7 +114,6 @@ function beginRun(seed) {
   saveBest()
   oldBest = bestScore
   endless = true
-  fullView = false
   runSeed = seed === undefined ? (Math.random() * 4294967296) >>> 0 : seed >>> 0
   showScreen('game')
   loadRound(1)

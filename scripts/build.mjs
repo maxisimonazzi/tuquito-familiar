@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, mkdirSync, writeFileSync, existsSync } from 
 import { fileURLToPath } from 'node:url'
 import { dirname, join, basename } from 'node:path'
 import { Script } from 'node:vm'
+import { createHash } from 'node:crypto'
 
 const home = dirname(dirname(fileURLToPath(import.meta.url)))
 const read = (path) => readFileSync(join(home, path))
@@ -83,10 +84,17 @@ function resources(embedAll, audio) {
     .join('')
 }
 
+function inlineHash(content) {
+  // El navegador normaliza los saltos de línea antes de verificar el contenido.
+  const hash = createHash('sha256').update(content.replace(/\r\n?/g, '\n')).digest('base64')
+  return "'sha256-" + hash + "'"
+}
+
 function bundle(audio) {
   const html = source('index.html')
   const license = source('LICENSE').trim()
   const scripts = []
+  const styles = []
   const result = html
     .replace(
       /<link rel="license" href="LICENSE"\s*\/?>/,
@@ -98,13 +106,25 @@ function bundle(audio) {
     )
     .replace(
       /<link rel="stylesheet" href="([^"]+)"\s*\/?>/g,
-      (_, file) => '<style>\n' + source(file) + '</style>'
+      (_, file) => {
+        const css = '\n' + source(file)
+        styles.push(css)
+        return '<style>' + css + '</style>'
+      }
     )
     .replace(/<script src="([^"]+)"><\/script>/g, (_, file) => {
-      const js = file === bankPath ? resources(true, audio) : source(file)
+      const js = '\n' + (file === bankPath ? resources(true, audio) : source(file))
       scripts.push(js)
-      return '<script>\n' + js + '</script>'
+      return '<script>' + js + '</script>'
     })
+    .replace(/<meta\s+http-equiv="Content-Security-Policy"\s+content="[^"]+"\s*\/?>/, (meta) =>
+      meta
+        .replace("script-src 'self'", 'script-src ' + scripts.map(inlineHash).join(' '))
+        .replace("style-src 'self'", 'style-src ' + styles.map(inlineHash).join(' '))
+        .replace("img-src 'self' data:", 'img-src data:')
+    )
+  if (!result.includes("script-src 'sha256-") || !result.includes("style-src 'sha256-"))
+    throw Error('Falta la política de recursos del HTML portátil')
   if (!license || !result.includes(license)) throw Error('Falta la licencia en el HTML portátil')
   if (!scripts.length || /<script[^>]+src=|<link[^>]+href="(?!data:)/.test(result))
     throw Error('Quedaron referencias externas en el HTML portátil')

@@ -41,6 +41,10 @@ const cols = 33,
   limit = Math.round(4 * clockRate),
   nightTime = Math.round(1.5 * clockRate),
   maxCharge = 6
+const sugarPoints = 10,
+  bladePoints = 50
+// No hay terrón en la salida, en las dos posiciones iniciales ni en los facones.
+const sugarCount = (level) => level.tiles.length - level.shrines.length - 3
 const cell = (x, y) => x + y * cols,
   X = (n) => n % cols,
   Y = (n) => Math.floor(n / cols)

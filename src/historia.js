@@ -487,8 +487,9 @@ function showFinish() {
 function showEnding() {
   if (!finished()) return
   screenFilm([7], () => {
-    memory.epilogue = false
-    persist()
+    persist((save) => {
+      save.epilogue = false
+    })
     screenFilm(['credits'], showFinish)
   })
 }

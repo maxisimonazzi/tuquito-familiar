@@ -14,6 +14,8 @@ function gameContext(saved = new Map()) {
     matchMedia: () => ({ matches: false }),
     localStorage: { getItem: (key) => saved.get(key) ?? null, setItem: (key, v) => saved.set(key, v) },
     performance,
+    setTimeout: noop,
+    clearTimeout: noop,
     updatePreview: noop,
     removeSugar: noop,
     fillSugar: noop,
@@ -24,7 +26,7 @@ function gameContext(saved = new Map()) {
     toggleMusic: noop,
     soundOn: true,
   })
-  for (const part of ['base', 'niveles', 'generador', 'juego', 'interfaz', 'historia']) {
+  for (const part of ['base', 'niveles', 'guardado', 'generador', 'juego', 'interfaz', 'historia']) {
     const file = '../src/' + part + '.js'
     runInContext(read(file), ctx, { filename: file })
   }
@@ -64,6 +66,64 @@ test('Los cuatro recorridos abren la salida y guardan únicamente al cruzarla', 
   const reopened = gameContext(saved)
   assert.equal(reopened.evaluate('finished() && memory.epilogue'), true)
   assert.equal(reopened.evaluate('rankTotal()'), 10500)
+})
+
+test('Solo los puntajes posibles y consecutivos habilitan capítulos y el epílogo', () => {
+  const reopen = (wins) => {
+    const save = JSON.stringify({ wins, epilogue: true })
+    return gameContext(new Map([['tuquito.historia.v1', save]])).evaluate
+  }
+  const minimum = reopen([2400, 2480, 2440, 2580])
+  assert.equal(minimum('finished() && memory.epilogue'), true)
+  for (const invalid of [1, 2470, 2490, 2680, '2480', null]) {
+    const check = reopen([2450, invalid, 2590, 2730])
+    assert.equal(check('completed()'), 1, String(invalid))
+    assert.equal(check('rankTotal()'), 2450)
+    assert.equal(check('memory.epilogue'), false)
+  }
+  assert.equal(reopen({ 0: 2550 })('completed()'), 0)
+})
+
+test('Una lectura bloqueada conserva la campaña en disco y permite avanzar en la pestaña', () => {
+  const story = JSON.stringify({ wins: [2550, 2630, 2590, 2730], epilogue: true })
+  const saved = new Map([['tuquito.historia.v1', story]])
+  let blocked = true
+  const { ctx, evaluate } = gameContext({
+    get(key) {
+      if (blocked) throw Error('Lectura bloqueada')
+      return saved.get(key)
+    },
+    set: (key, value) => saved.set(key, value),
+  })
+  ctx.saveChapter(0, 2400)
+  assert.equal(evaluate('completed()'), 1)
+  assert.equal(gameContext(saved).evaluate('rankTotal()'), 10500)
+  assert.equal(evaluate('canSave'), false)
+  blocked = false
+  ctx.saveChapter(1, 2480)
+  assert.equal(evaluate('canSave'), true)
+  const reopened = gameContext(saved)
+  assert.equal(reopened.evaluate('rankTotal()'), 10500)
+  assert.equal(reopened.evaluate('memory.epilogue'), true)
+})
+
+test('El récord de La noche eterna sobrevive a una lectura fallida y se actualiza al recuperarse', () => {
+  const saved = new Map([['tuquito.eterna.record', '9000']])
+  const { ctx, evaluate } = gameContext(saved)
+  const read = ctx.localStorage.getItem
+  ctx.localStorage.getItem = () => {
+    throw Error('Lectura bloqueada')
+  }
+  saved.set('tuquito.eterna.record', '12000')
+  evaluate('bestScore = 9500')
+  ctx.saveBest()
+  assert.equal(gameContext(saved).evaluate('bestScore'), 12000)
+  ctx.localStorage.getItem = read
+  ctx.saveBest()
+  assert.equal(evaluate('bestScore'), 12000)
+  evaluate('bestScore = 12500')
+  ctx.saveBest()
+  assert.equal(gameContext(saved).evaluate('bestScore'), 12500)
 })
 
 test('En I y III se puede elegir cualquier salida sin chocar en el primer segundo y medio', () => {

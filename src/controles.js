@@ -10,14 +10,13 @@ const keymap = {
   KeyA: 2,
   KeyS: 1,
 }
-function moveFocus(root, delta, cycle = true) {
+function moveFocus(root, delta) {
   const all = Array.from(root.querySelectorAll('button,input[type=range]')).filter(
     (b) => b.getClientRects().length && !b.disabled && getComputedStyle(b).visibility !== 'hidden'
   )
   const n = all.indexOf(document.activeElement)
   if (!all.length) return
-  const next =
-    n < 0 ? 0 : cycle ? (n + delta + all.length) % all.length : clamp(n + delta, 0, all.length - 1)
+  const next = n < 0 ? 0 : (n + delta + all.length) % all.length
   all[next].focus({ preventScroll: false })
 }
 window.addEventListener('keydown', (e) => {
@@ -39,8 +38,8 @@ window.addEventListener('keydown', (e) => {
     !['KeyP', 'KeyR', 'KeyM', 'KeyT', 'KeyH', 'KeyF', 'Escape', 'Space', 'Enter'].includes(code)
   )
     return
-  if (e.repeat) {
-    if (!tab) e.preventDefault()
+  if (e.repeat && !tab) {
+    e.preventDefault()
     return
   }
   if (action && e.target.matches('button')) return

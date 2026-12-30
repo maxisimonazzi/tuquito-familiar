@@ -34,7 +34,7 @@ function ambience(live) {
   if (v) fade(wind.frequency, f, 0.42)
   fade(windLevel.gain, v, v ? 0.28 : 0.013)
 }
-let soundOn = true,
+let soundOn = !memory.silent,
   musicOn = true,
   ctx,
   bus,
@@ -519,8 +519,10 @@ function toggleMusic() {
 }
 function mute() {
   soundOn = !soundOn
-  memory.silent = !soundOn
-  persist()
+  persist((save) => {
+    save.silent = !soundOn
+  })
+  if (screenId === 'front') updateProgress()
   if (soundOn) enableSound()
   showAudio()
   syncAudio()

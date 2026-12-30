@@ -11,7 +11,7 @@ Para trabajar con los fuentes usá Node.js 20 o posterior y npm. Desde la raíz,
 [index.html](../index.html) contiene las pantallas y fija el orden de carga. Los archivos de [src](../src/) son scripts clásicos de JavaScript en modo estricto. Comparten variables y funciones para que el juego abra directamente desde el disco. Los estilos están en [estilos.css](../src/estilos.css).
 
 1. [principal.js](../src/principal.js) inicia la precarga de audio, decodifica las imágenes y muestra la portada. `frame()` separa la simulación de la frecuencia de dibujo.
-2. [interfaz.js](../src/interfaz.js) recupera el avance y administra el menú, los capítulos y la ayuda. `screenId` identifica la pantalla. `mode` identifica un panel superpuesto, como la pausa.
+2. [guardado.js](../src/guardado.js) recupera la campaña y el récord de La noche eterna. [interfaz.js](../src/interfaz.js) administra el menú, los capítulos y la ayuda. `screenId` identifica la pantalla. `mode` identifica un panel superpuesto, como la pausa.
 3. [historia.js](../src/historia.js) elige las secuencias y coordina el salto a la partida. [cinematicas.js](../src/cinematicas.js) dibuja cada plano, los movimientos y los efectos ambientales.
 4. [partida.js](../src/partida.js) llama a `prepareBoard()`. Primero `configure()` calcula el tablero y las distancias. Después `prepare()` pinta el fondo y `reset()` ubica los objetos y personajes.
 5. [controles.js](../src/controles.js) traduce las entradas a `requestDir()` y `blackout()`. [juego.js](../src/juego.js) simula el movimiento, las decisiones del Familiar, la recolección y los choques. `game` distingue la espera, la persecución, la captura y la victoria.
@@ -46,6 +46,8 @@ Las escenas se componen en tiempo real. El [adelanto](https://maxisimonazzi.gith
 
 Editá siempre los archivos individuales. Al incorporar otro script, usá en el HTML la misma forma de etiqueta que los actuales y mantené el orden de sus dependencias. Si un dibujo nuevo requiere leer píxeles, revisá el conjunto `pixelAccess` del armado.
 
+La política de seguridad de contenido de la raíz permite cargar scripts y estilos del mismo origen e imágenes locales o incrustadas. En el portátil, el armado calcula las huellas SHA-256 del contenido de cada script y hoja de estilos y solo admite imágenes incrustadas. Si editás los fuentes, regenerá el portátil para que coincidan las huellas.
+
 ## Guardado local
 
 | Clave de `localStorage` | Contenido |
@@ -55,11 +57,13 @@ Editá siempre los archivos individuales. Al incorporar otro script, usá en el 
 | `tuquito.musica.v1` | Activación de la música. |
 | `tuquito.volumen.v1` | Valores de `music` y `effects` entre 0 y 100. |
 
-Las claves permiten conservar partidas al actualizar el juego en la misma ubicación. Para comprobar el primer inicio, usá un perfil de navegador aparte. Si el navegador bloquea el guardado, el juego conserva el avance en memoria durante la sesión.
+Las claves permiten conservar partidas al actualizar el juego en la misma ubicación. Para comprobar el primer inicio, usá un perfil de navegador aparte. Un capítulo completo suma los puntos de todos los terrones más 50 por cada facón recogido, hasta tres. Si encuentra un puntaje imposible, el juego conserva los capítulos válidos anteriores.
+
+Antes de escribir, el juego vuelve a leer el avance para combinar los mejores puntajes y respetar las transiciones pendientes de otra pestaña. Si el navegador impide leer o escribir, el juego mantiene el avance en memoria durante la sesión y vuelve a intentarlo en el siguiente guardado.
 
 ## Verificación
 
-Para probar los controles, instalá Chrome y ejecutá `npm ci`, `npm run build` y `npm run test:ui`. Playwright abre los dos HTML sin conexión, prueba el teclado, el apagón y la pausa, y simula uno y dos dedos en cuatro tamaños de pantalla. Después de una captura comprueba que Tuquito espere una nueva pulsación.
+Para probar los controles, instalá Chrome y ejecutá `npm ci`, `npm run build` y `npm run test:ui`. Playwright abre los dos HTML sin conexión, comprueba la política de recursos y verifica que silenciar desde otra pestaña conserve el final pendiente al recargar. Prueba el teclado, el apagón y el foco durante la pausa. Simula uno y dos dedos en cuatro tamaños de pantalla. Después de una captura comprueba que Tuquito espere una nueva pulsación o un nuevo gesto.
 
 `npm test` valida el banco sin escribir, comprueba la sintaxis y ejecuta [juego.test.mjs](../test/juego.test.mjs) con una interfaz simulada. Los [recorridos](../test/recorridos.json) reproducen pares de paso y acción. Las acciones 0 a 3 son direcciones y 4 activa el apagón. Un cambio intencional de mapa, velocidad o comportamiento puede requerir registrar un recorrido nuevo. Comprobá el punto de divergencia antes de reemplazarlo.
 
